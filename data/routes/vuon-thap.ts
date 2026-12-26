@@ -1,0 +1,99 @@
+import type { QuizQuestion, Stop } from "@/types/heritage";
+
+import { buildStory, cited, pair } from "../story";
+import { guide, temple } from "../thien-mu-sources";
+
+const { story, storyCitations, question } = buildStory("vuon-thap", {
+  garden: cited(
+    "Đến điểm dừng cuối, mời bạn đi chậm lại và giữ yên lặng. Ở cuối khu vườn trong chùa Thiên Mụ là khu mộ tháp của Hòa thượng Thích Đôn Hậu, người từng làm trụ trì chùa. Bạn có thể đứng ở lối đi và dành một chút thời gian tưởng niệm.[]",
+    "At our last stop, slow down and keep your voice low. At the far end of the pagoda garden is the memorial stupa of Thích Đôn Hậu, a former abbot of Thiên Mụ. You can stay on the path and take a quiet moment to pay your respects.[]",
+    guide
+  ),
+  community: pair(
+    "Sau năm 1945, Hòa thượng Đôn Hậu cùng các vị cao tăng tham gia phong trào chấn hưng Phật giáo. Một việc các vị làm là sắp xếp lại không gian thờ tự.",
+    "After 1945, Đôn Hậu worked with other senior monks during the Buddhist revival. One of their tasks was to reorganise the places of worship."
+  ),
+  shrine: cited(
+    "Một trong những thay đổi ấy là nơi thờ Quan Công được sửa thành điện Địa Tạng.[] Nếu nghe hai tên gọi trong những câu chuyện về chùa ở hai thời khác nhau, bạn có thể nối chúng với cùng một nơi.",
+    "One of those changes turned a shrine to Quan Công into Địa Tạng Hall.[] If you hear both names in accounts of the pagoda from different years, you can connect them to the same place.",
+    temple
+  ),
+  repairs: cited(
+    "Chùa được đại trùng tu vào năm 1958, và một năm sau đến lượt tháp Phước Duyên được sửa chữa.[] Đó là ngọn tháp bảy tầng chúng ta đã dừng chân ngắm ở đầu chuyến đi.",
+    "The pagoda underwent a major restoration in 1958, and a year later work followed on Phước Duyên Tower,[] the seven-storey tower we stopped to look at near the start of our walk.",
+    temple
+  ),
+  materials: cited(
+    "Việc sửa chùa còn tùy vào vật liệu người thợ có trong tay: khi thiếu gỗ, họ thay một số chi tiết bằng bê tông cốt thép, còn khi thiếu gạch Bát Tràng, họ dùng xi măng làm nền. Qua những lần sửa chữa, nhiều nét trang trí tinh tế đã mất.[]",
+    "Repairs depended on what the builders had to hand. When timber was scarce, they used reinforced concrete for some elements, and when Bát Tràng tiles were unavailable, they used cement for the floor. Fine decorative details were lost in the course of those repairs.[]",
+    temple
+  ),
+  time: cited(
+    "Khi trở ra, bạn hãy nhìn lại ngọn tháp, nhất là những mảng rêu mà người tu sửa có thể cân nhắc trước khi cạo bỏ.[] Đó cũng là một phần vẻ đẹp của thời gian. Còn bạn sẽ giữ lại chi tiết nào trong ký ức về chùa Thiên Mụ?",
+    "On the way out, take another look at the tower, especially the patches of moss that restorers might think twice about removing.[] They are part of the beauty of age. What detail will you keep in your own memory of Thiên Mụ?",
+    temple
+  ),
+});
+
+const quiz: QuizQuestion[] = [
+  question("place", "garden",
+    pair("Mộ tháp Hòa thượng Thích Đôn Hậu nằm ở đâu?", "Where is Thích Đôn Hậu’s memorial stupa?"),
+    [pair("Cuối vườn", "At the far end of the garden"), pair("Trên đỉnh tháp Phước Duyên", "At the top of Phước Duyên Tower"), pair("Trong lầu chuông", "In the bell tower"), pair("Dưới chân đồi", "At the foot of the hill")],
+    pair("Khu mộ tháp của Hòa thượng Thích Đôn Hậu nằm cuối vườn chùa Thiên Mụ.", "Thích Đôn Hậu’s memorial stupa is at the far end of the pagoda garden.")),
+  question("history", "community",
+    pair("Hòa thượng Đôn Hậu tham gia phong trào nào?", "Which movement did Đôn Hậu take part in?"),
+    [pair("Chấn hưng Phật giáo", "Buddhist revival"), pair("Đổi mới giáo dục", "Education reform"), pair("Khôi phục nghề đúc", "Revival of metal casting"), pair("Bảo tồn nhã nhạc", "Preservation of court music")],
+    pair("Việc sắp xếp lại nơi thờ tự diễn ra trong phong trào chấn hưng Phật giáo sau năm 1945.", "The reorganisation of worship spaces took place during the Buddhist revival after 1945.")),
+  question("place", "shrine",
+    pair("Nơi thờ Quan Công được sửa thành điện nào?", "What did the Quan Công shrine become?"),
+    [pair("Địa Tạng", "Địa Tạng"), pair("Đại Hùng", "Đại Hùng"), pair("Thiên Vương", "Thiên Vương"), pair("Dược Sư", "Dược Sư")],
+    pair("Minh Đức Triều Tâm Ảnh ghi lại việc chuyển nơi thờ Quan Công thành điện Địa Tạng.", "Minh Đức Triều Tâm Ảnh describes the conversion of the Quan Công shrine into Địa Tạng Hall.")),
+  question("history", "repairs",
+    pair("Công trình nào được sửa năm 1959?", "Which structure was repaired in 1959?"),
+    [pair("Tháp Phước Duyên", "Phước Duyên Tower"), pair("Bia Ngự kiến Thiên Mụ tự", "The Ngự kiến Thiên Mụ tự stele"), pair("Lầu chuông", "Bell tower"), pair("Mộ tháp", "Memorial stupa")],
+    pair("Chùa được trùng tu năm 1958 và tháp Phước Duyên được sửa năm 1959.", "The pagoda was restored in 1958 and Phước Duyên Tower was repaired in 1959.")),
+  question("meaning", "materials",
+    pair("Vì sao một số chi tiết được thay bằng bê tông cốt thép?", "Why were some elements replaced with reinforced concrete?"),
+    [pair("Thiếu gỗ", "Timber was scarce"), pair("Thiếu đồng", "Bronze was scarce"), pair("Để khắc chữ", "To carve lettering"), pair("Để treo chuông", "To hang a bell")],
+    pair("Thiếu gỗ khiến thợ đổi vật liệu ở một số chi tiết.", "A shortage of timber led to the use of other materials.")),
+  question("meaning", "time",
+    pair("Người tu sửa nên cân nhắc trước khi làm gì?", "What should restorers think twice about doing?"),
+    [pair("Cạo sạch rêu trên tháp", "Removing all the moss"), pair("Đọc văn bia", "Reading the stele"), pair("Đếm các tầng", "Counting the levels"), pair("Nhìn tháp từ xa", "Viewing the tower from afar")],
+    pair("Một số mảng rêu trên tháp cũng gợi vẻ đẹp của thời gian.", "Some patches of moss on the tower are part of the beauty of age.")),
+];
+
+export const vuonThap: Stop = {
+  id: "thien-mu-hue.vuon-thap",
+  order: 5,
+  name: pair("Vườn tháp", "The Stupa Garden"),
+  summary: pair("Dừng bên mộ tháp Hòa thượng Thích Đôn Hậu và nghĩ về những lần sửa chùa.", "Pause by Thích Đôn Hậu’s memorial stupa and consider how the pagoda has changed."),
+  story,
+  storyCitations,
+  facts: [
+    {
+      label: pair("Mộ tháp", "Memorial stupa"),
+      value: pair("Khu mộ tháp của Hòa thượng Thích Đôn Hậu nằm cuối vườn chùa Thiên Mụ.", "Thích Đôn Hậu’s memorial stupa is at the far end of the pagoda garden."),
+      sources: [guide],
+    },
+    {
+      label: pair("Điện Địa Tạng", "Địa Tạng Hall"),
+      value: pair("Minh Đức Triều Tâm Ảnh ghi lại việc chuyển nơi thờ Quan Công thành điện Địa Tạng.", "Minh Đức Triều Tâm Ảnh describes the conversion of the Quan Công shrine into Địa Tạng Hall."),
+      sources: [temple],
+    },
+    {
+      label: pair("Tu sửa", "Repairs"),
+      value: pair("Bài viết ghi đợt trùng tu chùa năm 1958 và việc sửa tháp Phước Duyên năm 1959.", "The essay records work at the pagoda in 1958 and repairs to Phước Duyên Tower in 1959."),
+      sources: [temple],
+    },
+  ],
+  suggestedQuestions: [
+    pair("Mộ tháp Hòa thượng Thích Đôn Hậu nằm ở đâu?", "Where is Thích Đôn Hậu’s memorial stupa?"),
+    pair("Nơi thờ Quan Công được sửa thành điện nào?", "What did the Quan Công shrine become?"),
+    pair("Vì sao một số chi tiết được thay bằng bê tông cốt thép?", "Why were some elements replaced with reinforced concrete?"),
+  ],
+  quiz,
+  coords: { latitude: 16.45498, longitude: 107.54535 },
+  coordsVerified: false,
+  triggerRadiusM: 30,
+  sources: [temple, guide],
+};

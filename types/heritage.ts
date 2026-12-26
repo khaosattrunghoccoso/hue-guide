@@ -4,13 +4,21 @@ export type Lang = "vi" | "en";
 export type Localized = Record<Lang, string>;
 
 export interface Fact {
+  sources?: Source[];
   label: Localized;
   value: Localized;
 }
 
 export interface Source {
+  publisher?: string;
   title: string;
   url?: string;
+}
+
+export interface StoryCitation {
+  /** Position in the plain narration, before the following space or paragraph break. */
+  offset: Record<Lang, number>;
+  source: Source;
 }
 
 export interface Coords {
@@ -39,6 +47,8 @@ export type QuestionKind = "story" | "observation";
  * been answered, and is shown whether the visitor was right or wrong.
  */
 export interface QuizQuestion {
+  category?: "history" | "place" | "meaning";
+  evidence?: Localized;
   id: string;
   /** Absent means `"story"`, which is the overwhelming majority. */
   kind?: QuestionKind;
@@ -90,10 +100,22 @@ export interface Stop {
   name: Localized;
   /** One line, shown in the route list. */
   summary: Localized;
-  /** Target 300-450 words once reviewed — roughly 2.5-3 minutes narrated. */
+  /** Narration in reading order, with blank lines between paragraphs. */
   story: Localized;
+  storyCitations?: StoryCitation[];
   facts: Fact[];
-  /** Seeds the Ask the Guide screen. */
+  /**
+   * Opening questions for a chat about this stop.
+   *
+   * **Nothing renders these today.** They seeded the per-stop guide chat, which
+   * could only rephrase the text below and had to decline anything absent from
+   * it. That chat was replaced by a single global assistant that answers
+   * anything and is given none of this content, so per-stop openers no longer
+   * have a screen to sit on — `constants/strings.ts` carries general ones now.
+   *
+   * Kept, like `prediction`, because the writing is sound and the screen may
+   * come back. If a stop-aware chat ever returns, this is the raw material.
+   */
   suggestedQuestions: Localized[];
   /**
    * Source material for a spoken hook, not something the app reads. See
@@ -101,15 +123,7 @@ export interface Stop {
    * can carry them.
    */
   prediction?: Prediction;
-  /**
-   * Unlocks the stamp, and only on a clean run: one answer per question, one
-   * attempt per stop, every answer correct. A single wrong answer ends the
-   * check and closes that stamp permanently.
-   *
-   * That makes question quality load-bearing beyond the usual. An ambiguous or
-   * unfair question does not cost a point here — it costs the stamp outright,
-   * with no way back.
-   */
+  /** Reviewed bank. Short legacy banks use all their questions. */
   quiz: QuizQuestion[];
   coords: Coords;
   /**

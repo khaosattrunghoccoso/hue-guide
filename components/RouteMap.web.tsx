@@ -1,4 +1,15 @@
-import { MapUnavailable } from "@/components/MapUnavailable";
+import "maplibre-gl/dist/maplibre-gl.css";
+
+import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+import { MapStopLabel, StopSeal, WalkerMarker } from "@/components/MapMarkers";
+
+import { heritageMap } from "@/constants/heritageMap";
+import { colors, radius } from "@/constants/theme";
+import { t } from "@/lib/content";
+import { circleRing } from "@/lib/geo";
 import type { Fix } from "@/lib/location/types";
 import type { Lang, Stop } from "@/types/heritage";
 
@@ -7,19 +18,239 @@ export interface RouteMapProps {
   lang: Lang;
   fix: Fix | null;
   nearestStopId?: string;
+  playingStopId?: string;
   stampedIds: string[];
   onSelectStop: (stop: Stop) => void;
 }
 
+type GL = typeof import("maplibre-gl");
+
 /**
- * MapLibre's React Native binding is native-only: it resolves to native view
- * managers that do not exist on web, which fails the bundle outright rather
- * than degrading.
+ * Web version of the route map, using MapLibre GL JS.
  *
- * The browser is a convenience for reviewing screens, not a target — so the map
- * states plainly that it needs a device instead of pulling in MapLibre GL JS to
- * serve a platform nobody ships to.
+ * `maplibre-gl` touches `window` on import, and the static export pre-renders
+ * pages in Node, so the library is loaded inside an effect. The CSS import at
+ * the top is safe to do statically.
  */
-export function RouteMap({ lang }: RouteMapProps) {
-  return <MapUnavailable lang={lang} reason="mapNativeOnly" />;
+export function RouteMap({
+  stops,
+  lang,
+  fix,
+  nearestStopId,
+  playingStopId,
+  stampedIds,
+  onSelectStop,
+}: RouteMapProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<MlMap | null>(null);
+  const [ready, setReady] = useState<{ gl: GL; map: MlMap } | null>(null);
+  const [preview, setPreview] = useState<string>();
+  const focused = stops.find((stop) => stop.id === (preview ?? playingStopId ?? nearestStopId));
+
+  const routeLine = useMemo<GeoJSON.Feature>(
+    () => ({
+      type: "Feature",
+      properties: {},
+      geometry: {
+        type: "LineString",
+        coordinates: stops.map((s) => [s.coords.longitude, s.coords.latitude]),
+      },
+    }),
+    [stops],
+  );
+
+  const radii = useMemo<GeoJSON.FeatureCollection>(
+    () => ({
+      type: "FeatureCollection",
+      features: stops.map((s) => ({
+        type: "Feature",
+        properties: { id: s.id },
+        geometry: {
+          type: "Polygon",
+          coordinates: [circleRing(s.coords, s.triggerRadiusM)],
+        },
+      })),
+    }),
+    [stops],
+  );
+
+  // Create the map once.
+  useEffect(() => {
+    let cancelled = false;
+
+    (async () => {
+      const mod = await import("maplibre-gl");
+      // Metro may expose the library as `default` or directly on the namespace.
+      const gl = ((mod as unknown as { default?: GL }).default ?? mod) as GL;
+      gl.setWorkerUrl("/maplibre-gl-worker.mjs");
+      if (cancelled || !containerRef.current) return;
+
+      const lngs = stops.map((s) => s.coords.longitude);
+      const lats = stops.map((s) => s.coords.latitude);
+      const bounds: [number, number, number, number] = [
+        Math.min(...lngs),
+        Math.min(...lats),
+        Math.max(...lngs),
+        Math.max(...lats),
+      ];
+
+      const map = new gl.Map({
+        container: containerRef.current,
+        style: heritageMap,
+        bounds,
+        // Leave space for the floating name and two lines of attribution.
+        fitBoundsOptions: {
+          padding: { top: 52, bottom: 82, left: 26, right: 26 },
+          maxZoom: 17,
+          duration: 0,
+        },
+        attributionControl: { compact: true },
+        // The map sits inside a scrolling page: without this, one-finger
+        // drags on a phone pan the map and the page can't be scrolled.
+        cooperativeGestures: true,
+        locale:
+          lang === "vi"
+            ? {
+                "CooperativeGesturesHandler.WindowsHelpText":
+                  "Giữ Ctrl và cuộn để thu phóng bản đồ",
+                "CooperativeGesturesHandler.MacHelpText": "Giữ ⌘ và cuộn để thu phóng bản đồ",
+                "CooperativeGesturesHandler.MobileHelpText":
+                  "Dùng hai ngón tay để di chuyển bản đồ",
+              }
+            : undefined,
+      });
+      mapRef.current = map;
+
+      map.on("load", () => {
+        map.addSource("stop-radii", { type: "geojson", data: radii });
+        map.addLayer({
+          id: "stop-radii-fill",
+          type: "fill",
+          source: "stop-radii",
+          paint: { "fill-color": colors.map.radiusFill },
+        });
+        map.addLayer({
+          id: "stop-radii-line",
+          type: "line",
+          source: "stop-radii",
+          paint: { "line-color": colors.map.radiusStroke, "line-width": 1 },
+        });
+
+        map.addSource("route-line", { type: "geojson", data: routeLine });
+        map.addLayer({
+          id: "route-line-halo",
+          type: "line",
+          source: "route-line",
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: { "line-color": colors.neutral.card, "line-width": 6 },
+        });
+        map.addLayer({
+          id: "route-line-stroke",
+          type: "line",
+          source: "route-line",
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: { "line-color": colors.primary.indigo, "line-width": 3, "line-dasharray": [3, 2] },
+        });
+
+        setReady({ gl, map });
+      });
+    })();
+
+    const observer = new ResizeObserver(() => mapRef.current?.resize());
+    if (containerRef.current) observer.observe(containerRef.current);
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      mapRef.current?.remove();
+      mapRef.current = null;
+      setReady(null);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Keep the geometry current if the stops change.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    (map.getSource("stop-radii") as GeoJSONSource | undefined)?.setData(radii);
+    (map.getSource("route-line") as GeoJSONSource | undefined)?.setData(routeLine);
+  }, [ready, radii, routeLine]);
+
+  return (
+    <div
+      style={{ position: "relative", height: 348, borderRadius: radius.card, overflow: "hidden" }}
+    >
+      <div ref={containerRef} style={{ height: "100%", width: "100%" }} />
+      {ready &&
+        stops.map((stop) => (
+          <MapPin key={stop.id} {...ready} coords={stop.coords}>
+            <button
+              type="button"
+              aria-label={`${stop.order} · ${t(stop.name, lang)}`}
+              onMouseEnter={() => setPreview(stop.id)}
+              onMouseLeave={() => setPreview(undefined)}
+              onFocus={() => setPreview(stop.id)}
+              onBlur={() => setPreview(undefined)}
+              onClick={(event) => {
+                event.stopPropagation();
+                onSelectStop(stop);
+              }}
+              style={{
+                border: 0,
+                background: "transparent",
+                padding: 0,
+                cursor: "pointer",
+                borderRadius: 10,
+              }}
+            >
+              <StopSeal
+                order={stop.order}
+                stamped={stampedIds.includes(stop.id)}
+                nearby={stop.id === nearestStopId}
+                playing={stop.id === playingStopId}
+              />
+            </button>
+          </MapPin>
+        ))}
+      {ready && fix && (
+        <MapPin {...ready} coords={fix} walker>
+          <WalkerMarker />
+        </MapPin>
+      )}
+      {focused && <MapStopLabel name={t(focused.name, lang)} />}
+    </div>
+  );
+}
+
+interface MapPinProps {
+  gl: GL;
+  map: MlMap;
+  coords: Stop["coords"];
+  walker?: boolean;
+  children: ReactNode;
+}
+
+// MapLibre positions the host; React owns the same animated artwork as native.
+// Moving the walker shouldn't remount a marker or restart its animation.
+function MapPin({ gl, map, coords, walker, children }: MapPinProps) {
+  const [marker] = useState(() => {
+    const element = document.createElement("div");
+    element.style.pointerEvents = walker ? "none" : "auto";
+    return new gl.Marker({ element, anchor: "center" });
+  });
+  const { longitude, latitude } = coords;
+
+  useEffect(() => {
+    marker.setLngLat([longitude, latitude]);
+  }, [marker, longitude, latitude]);
+
+  useEffect(() => {
+    marker.addTo(map);
+    return () => {
+      marker.remove();
+    };
+  }, [marker, map]);
+
+  return createPortal(children, marker.getElement());
 }
