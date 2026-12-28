@@ -195,6 +195,12 @@ const strings = {
     en: "Drag to look around. Photo from Google Maps, needs a connection.",
   },
 
+  cultureTitle: { vi: "Văn hóa Huế", en: "Huế culture" },
+  youtubeChannels: { vi: "Kênh YouTube", en: "YouTube channels" },
+  playVideo: { vi: "Phát video", en: "Play video" },
+  findPlaces: { vi: "Tìm quán trên Google Maps", en: "Find places on Google Maps" },
+  photoCredit: { vi: "Ảnh", en: "Photo" },
+
   lookAround: { vi: "Nhìn quanh bạn", en: "Look around you" },
   whyLabel: { vi: "Vì sao", en: "Why" },
 } as const;
