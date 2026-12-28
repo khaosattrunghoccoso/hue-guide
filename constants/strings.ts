@@ -202,7 +202,8 @@ const strings = {
   },
   heritageTitle: { vi: "Di tích Huế", en: "Heritage sites" },
 
-  cultureTitle: { vi: "Văn hóa Huế", en: "Huế culture" },
+  itemsLabel: { vi: "mục", en: "topics" },
+  videosLabel: { vi: "video", en: "videos" },
   youtubeChannels: { vi: "Kênh YouTube", en: "YouTube channels" },
   playVideo: { vi: "Phát video", en: "Play video" },
   findPlaces: { vi: "Tìm quán trên Google Maps", en: "Find places on Google Maps" },
