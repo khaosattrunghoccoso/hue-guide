@@ -157,8 +157,8 @@ const strings = {
   },
   notEarnedYet: { vi: "Chưa nhận", en: "Not earned" },
   passportEmpty: {
-    vi: "Nghe câu chuyện và trả lời câu hỏi để sưu tầm con dấu.",
-    en: "Listen to a story and answer its questions to collect stamps.",
+    vi: "Nghe kể chuyện, hoặc xem video và đọc bài, rồi trả lời câu hỏi để sưu tầm con dấu.",
+    en: "Hear a story, or watch a video and read, then answer the questions to collect stamps.",
   },
   earnedOn: { vi: "Nhận ngày", en: "Earned" },
   routeComplete: {
@@ -204,10 +204,31 @@ const strings = {
 
   itemsLabel: { vi: "mục", en: "topics" },
   videosLabel: { vi: "video", en: "videos" },
+  questionsLabel: { vi: "câu hỏi", en: "questions" },
   youtubeChannels: { vi: "Kênh YouTube", en: "YouTube channels" },
   playVideo: { vi: "Phát video", en: "Play video" },
   findPlaces: { vi: "Tìm quán trên Google Maps", en: "Find places on Google Maps" },
   photoCredit: { vi: "Ảnh", en: "Photo" },
+
+  stepWatch: { vi: "Xem video", en: "Watch" },
+  stepRead: { vi: "Đọc bài", en: "Read" },
+  stepQuiz: { vi: "Trả lời 5 câu hỏi", en: "Answer 5 questions" },
+  readDone: { vi: "Tôi đã đọc xong", en: "I have finished reading" },
+  startLessonCheck: { vi: "Trả lời câu hỏi, nhận con dấu", en: "Answer and earn the stamp" },
+  lessonLocked: {
+    vi: "Mở một video và đọc xong bài để làm phần câu hỏi.",
+    en: "Play a video and finish the reading to unlock the questions.",
+  },
+  lessonStamped: { vi: "Bạn đã có con dấu của bài này.", en: "You have this stamp." },
+  lessonReview: { vi: "Xem lại bài", en: "Review the lesson" },
+  lessonExcerpt: { vi: "Trích từ bài đọc", en: "From the reading" },
+  backToTopic: { vi: "Về danh sách", en: "Back to the list" },
+  openPassport: { vi: "Xem hộ chiếu", en: "See the passport" },
+  topicComplete: {
+    vi: "Bạn đã hoàn thành tất cả các bài của mục này.",
+    en: "You finished every lesson in this topic.",
+  },
+  visitPlace: { vi: "Địa điểm", en: "Where to go" },
 
   lookAround: { vi: "Nhìn quanh bạn", en: "Look around you" },
   whyLabel: { vi: "Vì sao", en: "Why" },
