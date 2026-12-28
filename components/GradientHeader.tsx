@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { HeaderClouds } from "@/components/Ornaments";
 import type { AssetSource } from "@/constants/images";
 import { gradients, radius } from "@/constants/theme";
 
@@ -22,6 +23,8 @@ interface GradientHeaderProps {
    * particular place use by design.
    */
   source?: AssetSource;
+  /** Hold the content to the width of a centred column beneath. */
+  maxWidth?: number;
 }
 
 /**
@@ -35,7 +38,7 @@ interface GradientHeaderProps {
  * It runs to the physical top edge and pads itself for the status bar, so the
  * colour goes behind the clock rather than stopping in a band beneath it.
  */
-export function GradientHeader({ children, overlap = 0, source }: GradientHeaderProps) {
+export function GradientHeader({ children, overlap = 0, source, maxWidth }: GradientHeaderProps) {
   const insets = useSafeAreaInsets();
   const hasCover = source !== undefined;
 
@@ -61,7 +64,9 @@ export function GradientHeader({ children, overlap = 0, source }: GradientHeader
         style={StyleSheet.absoluteFill}
       />
 
-      <View style={styles.content}>{children}</View>
+      {!hasCover && <HeaderClouds />}
+
+      <View style={[styles.content, { maxWidth }]}>{children}</View>
     </View>
   );
 }
@@ -75,6 +80,8 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: radius.hero + 4,
   },
   content: {
+    width: "100%",
+    alignSelf: "center",
     gap: 4,
   },
 });
