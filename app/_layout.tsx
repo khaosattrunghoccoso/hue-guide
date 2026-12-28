@@ -93,6 +93,7 @@ export default function RootLayout() {
         <Stack.Screen name="photo/[id]" options={{ title: s("takePhoto", lang) }} />
         <Stack.Screen name="destinations" options={{ title: s("heritageTitle", lang) }} />
         <Stack.Screen name="culture/[id]" options={{ title: "" }} />
+        <Stack.Screen name="lesson/[id]" options={{ title: "" }} />
         <Stack.Screen name="settings" options={{ title: s("settingsTitle", lang) }} />
         <Stack.Screen name="assistant" options={{ title: s("assistantTitle", lang) }} />
       </Stack>
