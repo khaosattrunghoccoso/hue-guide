@@ -15,16 +15,20 @@ export interface Attempt {
   history: string[];
 }
 
-export function drawAttempt(bank: readonly QuizQuestion[], history: string[] = []): Attempt {
+export function drawAttempt(
+  bank: readonly QuizQuestion[],
+  history: string[] = [],
+  size = 3
+): Attempt {
   const pool = shuffle(bank);
   const selected: QuizQuestion[] = [];
   const categories = new Set<QuizQuestion["category"]>();
-  while (pool.length && selected.length < 3) {
+  while (pool.length && selected.length < size) {
     const candidates = pool.filter((q) => !categories.has(q.category));
     const choices = candidates.length ? candidates : pool;
     const unseen = choices.filter((q) => !history.includes(q.id));
     // After a cycle, keep randomness but avoid the most recent round if possible.
-    const fresh = choices.filter((q) => !history.slice(-3).includes(q.id));
+    const fresh = choices.filter((q) => !history.slice(-size).includes(q.id));
     const pick = unseen[0] ?? fresh[0] ?? choices[0];
     selected.push(pick);
     categories.add(pick.category);
