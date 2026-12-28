@@ -93,6 +93,14 @@ export interface Prediction {
   reveal: Localized;
 }
 
+/** A 360° photo hosted by Google Maps. Shown on request, never in place of the bundled photo. */
+export interface Panorama {
+  /** The `src` from Google Maps > Share > Embed a map. Needs no API key. */
+  embedUrl: string;
+  /** Opens the same view in Google Maps, for builds that cannot show an iframe. */
+  mapsUrl: string;
+}
+
 export interface Stop {
   id: string;
   /** Position in the walking route, 1-based. */
@@ -125,6 +133,7 @@ export interface Stop {
   prediction?: Prediction;
   /** Reviewed bank. Short legacy banks use all their questions. */
   quiz: QuizQuestion[];
+  panorama?: Panorama;
   coords: Coords;
   /**
    * False until the coordinate has been captured on site with a real GPS fix.
