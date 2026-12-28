@@ -8,6 +8,7 @@ import { leLoiHue } from "../data/routes/le-loi-hue";
 import { ngoMon } from "../data/routes/ngo-mon";
 import { thienMuHue } from "../data/routes/thien-mu-hue";
 import { buildStory, cited, pair } from "../data/story";
+import { cultureLessons, totalStamps } from "../lib/content";
 import { drawAttempt } from "../lib/storyCheck";
 import { validateBank } from "./quiz-validation";
 import { acceptedSource } from "./source-policy";
@@ -118,4 +119,24 @@ for (const stop of routes.flatMap((route) => route.stops)) {
   }
   assert.equal(JSON.stringify(stop.quiz), original);
 }
+assert.equal(cultureLessons.length, 14);
+assert.equal(new Set([...stops, ...cultureLessons].map(({ id }) => id)).size, totalStamps);
+for (const { id, text, quiz, sources, item } of cultureLessons) {
+  assert.ok(text && item.videos.length && sources.length, id);
+  assert.equal(quiz.length, 5, id);
+  assert.equal(new Set(quiz.map((q) => q.prompt.vi)).size, 5, id);
+  for (const q of quiz) {
+    for (const lang of ["vi", "en"] as const) {
+      assert.ok(q.evidence && text[lang].includes(q.evidence[lang]), `${id} ${q.id}`);
+      assert.equal(new Set(q.options.map((option) => option[lang])).size, 4, `${id} ${q.id}`);
+    }
+  }
+  const attempt = drawAttempt(quiz, [], 5);
+  assert.equal(new Set(attempt.questions.map((q) => q.id)).size, 5, id);
+  for (const q of attempt.questions) {
+    const source = quiz.find((item) => item.id === q.id);
+    assert.equal(q.options[q.correctIndex], source?.options[source.correctIndex], id);
+  }
+}
+
 console.log("Quiz checks passed: bilingual evidence, sources, validation, retries and shuffling.");
