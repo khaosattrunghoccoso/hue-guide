@@ -8,7 +8,7 @@ import { NotFound } from "@/components/NotFound";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { s } from "@/constants/strings";
 import { colors, radius } from "@/constants/theme";
-import { getStop, t } from "@/lib/content";
+import { getStampSubject, t } from "@/lib/content";
 import { savePassportPhoto } from "@/lib/photos";
 import { useAppStore } from "@/store/appStore";
 
@@ -30,7 +30,7 @@ export default function PhotoScreen() {
   const [saving, setSaving] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
 
-  const stop = getStop(id);
+  const stop = getStampSubject(id);
   if (!stop) return <NotFound what="stop" id={id} />;
 
   const capture = async () => {
