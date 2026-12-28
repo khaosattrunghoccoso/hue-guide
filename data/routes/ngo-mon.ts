@@ -167,6 +167,13 @@ export const ngoMon: Stop = {
   ],
   suggestedQuestions: [quiz[0].prompt, quiz[7].prompt, quiz[13].prompt],
   quiz,
+  // Photo sphere by Ta Quang Tien on Google Maps, August 2017, from the square facing the gate.
+  panorama: {
+    embedUrl:
+      "https://www.google.com/maps/embed?pb=!4v1798422254148!6m8!1m7!1sCAoSF0NJSE0wb2dLRUlDQWdJRHFqY1A3LVFF!2m2!1d16.46719922566688!2d107.5795763800279!3f315!4f0!5f0.4000000000000002",
+    mapsUrl:
+      "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=16.4671992,107.5795764&heading=315",
+  },
   coords: { latitude: 16.4676928, longitude: 107.5791741 },
   coordsVerified: false,
   triggerRadiusM: 35,
