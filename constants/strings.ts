@@ -195,8 +195,6 @@ const strings = {
     en: "Drag to look around. Photo from Google Maps, needs a connection.",
   },
 
-  tourOpen: { vi: "Tham quan 360° trên VR360", en: "360° tour on VR360" },
-
   lookAround: { vi: "Nhìn quanh bạn", en: "Look around you" },
   whyLabel: { vi: "Vì sao", en: "Why" },
 } as const;

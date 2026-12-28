@@ -21,7 +21,6 @@ import {
   radius,
   shadow,
 } from "@/constants/theme";
-import { getTourUrl } from "@/data/vr360";
 import { getStop, t } from "@/lib/content";
 import { canEarnStamp, useAppStore } from "@/store/appStore";
 import type { Lang, Source } from "@/types/heritage";
@@ -80,8 +79,6 @@ export default function StopScreen() {
     else Linking.openURL(panorama.mapsUrl).catch(() => Alert.alert(s("linkError", lang)));
   };
 
-  const tourUrl = getTourUrl(stop.id);
-
   const onPlayPress = () => narration.toggle(stop.id);
 
   return (
@@ -136,15 +133,6 @@ export default function StopScreen() {
           icon={showPanorama ? "image-outline" : "sync"}
           variant="outline"
           onPress={onPanoramaPress}
-        />
-      )}
-
-      {tourUrl && (
-        <PrimaryButton
-          label={s("tourOpen", lang)}
-          icon="open-outline"
-          variant="outline"
-          onPress={() => Linking.openURL(tourUrl).catch(() => Alert.alert(s("linkError", lang)))}
         />
       )}
 
