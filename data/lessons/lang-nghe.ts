@@ -9,7 +9,7 @@ export const langNgheLessons: Record<string, Lesson> = {
         ["Tháng 12 năm 2021, tỉnh công nhận đây là nghề truyền thống.", "In December 2021 the province recognised it as a traditional craft."],
       ],
       [
-        ["Bột hương được trộn từ quế, đinh hương, thảo quả, hoa hồi, bạch đàn và nhiều hương liệu khác.", "The powder blends cinnamon, clove, cardamom, star anise, eucalyptus and other aromatics."],
+        ["Bột hương được trộn từ quế, đinh hương, thảo quả, hoa hồi, bạch đàn và nhiều hương liệu khác.", "The powder blends cinnamon, clove, cardamom, star anise, sandalwood and other aromatics."],
         ["Lõi que là ruột tre chẻ nhỏ, phơi nắng nhiều ngày cho thật khô để bột dễ bám.", "The core is finely split bamboo, sun-dried for days so that the powder sticks well."],
         ["Một phần que được nhuộm màu, vì vậy các bó hương trông rất rực rỡ.", "Part of each stick is dyed, which makes the bundles so colourful."],
         ["Se bột quanh lõi xong, người thợ đem hương phơi khô rồi mới phân loại và bó lại.", "Once the powder is rolled on, the sticks are dried, then sorted and bundled."],
