@@ -23,6 +23,7 @@ import {
   shadow,
   tabBar,
 } from "@/constants/theme";
+import { cultureTopics } from "@/data/culture";
 import { routeProgress, routes, t } from "@/lib/content";
 import { useAppStore } from "@/store/appStore";
 import { useAssetStore } from "@/store/assetStore";
@@ -120,6 +121,23 @@ export default function DestinationsScreen() {
               </View>
             </View>
           </Animated.View>
+
+          <View className="gap-3">
+            <Text className="h3">{s("cultureTitle", lang)}</Text>
+            <View style={styles.topics}>
+              {cultureTopics.map((topic) => (
+                <View key={topic.id} style={styles.topicSlot}>
+                  <PressableScale
+                    onPress={() => router.push(`/culture/${topic.id}`)}
+                    style={[styles.topic, shadow.card]}
+                  >
+                    <Ionicons name={topic.icon} size={24} color={colors.primary.indigo} />
+                    <Text className="h4 text-center">{t(topic.name, lang)}</Text>
+                  </PressableScale>
+                </View>
+              ))}
+            </View>
+          </View>
 
           <View className="gap-4">
             {routes.map((route, index) => {
@@ -284,6 +302,23 @@ const styles = StyleSheet.create({
     height: 6,
     borderRadius: 3,
     backgroundColor: colors.primary.gold,
+  },
+  topics: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  topicSlot: {
+    flex: 1,
+  },
+  topic: {
+    minHeight: 96,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 14,
+    paddingHorizontal: 6,
+    borderRadius: radius.card,
+    backgroundColor: colors.neutral.card,
   },
   card: {
     borderRadius: radius.hero,
