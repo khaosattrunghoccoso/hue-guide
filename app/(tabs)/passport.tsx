@@ -29,7 +29,10 @@ import { passportPhotoUri } from "@/lib/photos";
 import { useAppStore } from "@/store/appStore";
 import type { Lang } from "@/types/heritage";
 
-/** Must match `content.padding` and `grid.gap` below — the tile size is derived. */
+/** Must match `body.maxWidth`, `body.paddingHorizontal` and `grid.gap` below. */
+const COLUMN = 960;
+/** A wider screen gets more tiles in a row, not larger ones. */
+const TILE_TARGET = 220;
 const SCREEN_PADDING = 16;
 const GRID_GAP = 12;
 
@@ -66,6 +69,9 @@ export default function PassportScreen() {
   const stamps = useAppStore((state) => state.stamps);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  // The window is only a first guess: on the web a wide page is scaled up, and
+  // the space the grid really has is smaller than the window says.
+  const [gridWidth, setGridWidth] = useState(Math.min(width, COLUMN) - SCREEN_PADDING * 2);
 
   /**
    * The tile size, measured rather than derived from `aspectRatio`.
@@ -75,7 +81,8 @@ export default function PassportScreen() {
    * default `alignItems: "stretch"` then flattens each tile to its border —
    * `aspectRatio` does not win that argument. An explicit square is immune.
    */
-  const tile = Math.floor((width - SCREEN_PADDING * 2 - GRID_GAP) / 2);
+  const columns = Math.max(2, Math.floor((gridWidth + GRID_GAP) / (TILE_TARGET + GRID_GAP)));
+  const tile = Math.floor((gridWidth - GRID_GAP * (columns - 1)) / columns);
 
   const stampedIds = Object.keys(stamps);
   const earned = stampedIds.length;
@@ -93,7 +100,7 @@ export default function PassportScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <GradientHeader>
+        <GradientHeader maxWidth={COLUMN - SCREEN_PADDING * 2}>
           {/* Both tabs sit behind a chosen destination, so both need the way
               back out to the list — even though the passport itself spans them. */}
           <PressableScale
@@ -122,7 +129,12 @@ export default function PassportScreen() {
           </View>
         </GradientHeader>
 
-        <View style={styles.body}>
+        <View
+          style={styles.body}
+          onLayout={(event) =>
+            setGridWidth(event.nativeEvent.layout.width - SCREEN_PADDING * 2)
+          }
+        >
         {earned === 0 && (
           <View style={styles.empty}>
             <Ionicons name="ribbon-outline" size={22} color={colors.neutral.textSecondary} />
@@ -242,6 +254,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.neutral.background,
   },
   body: {
+    width: "100%",
+    maxWidth: COLUMN,
+    alignSelf: "center",
     paddingHorizontal: SCREEN_PADDING,
     gap: 20,
   },
