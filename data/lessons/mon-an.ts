@@ -33,7 +33,7 @@ export const monAnLessons: Record<string, Lesson> = {
   "mon-an.com-hen": lesson({
     paragraphs: [
       [
-        ["Cơm hến là món bình dân, gắn với Cồn Hến nằm giữa sông Hương.", "Baby clam rice is an everyday dish tied to H\u1ebfn islet in the Perfume River."],
+        ["Cơm hến là món bình dân, gắn với Cồn Hến nằm giữa sông Hương.", "Baby clam rice is an everyday dish tied to Hến islet in the Perfume River."],
         ["Khác nhiều món cơm, món này dùng cơm nguội, hạt phải rời nhau.", "Unlike most rice dishes, it uses cold rice with loose grains."],
         ["Có người cho rằng cách ăn này đến từ tính cần kiệm, không bỏ phí thức ăn của người Huế.", "Some trace this to the thrift of Huế people, who do not waste food."],
       ],
@@ -49,7 +49,7 @@ export const monAnLessons: Record<string, Lesson> = {
       ],
     ],
     quiz: [
-      [["Cơm hến gắn với địa danh nào ở Huế?", "Which place in Huế is the dish tied to?"], [["Cồn Hến", "H\u1ebfn islet"], ["Đồi Vọng Cảnh", "Vọng Cảnh hill"], ["Cầu ngói Thanh Toàn", "Thanh Toàn bridge"], ["Núi Ngự Bình", "Ngự Bình mountain"]], 1],
+      [["Cơm hến gắn với địa danh nào ở Huế?", "Which place in Huế is the dish tied to?"], [["Cồn Hến", "Hến islet"], ["Đồi Vọng Cảnh", "Vọng Cảnh hill"], ["Cầu ngói Thanh Toàn", "Thanh Toàn bridge"], ["Núi Ngự Bình", "Ngự Bình mountain"]], 1],
       [["Cơm hến dùng loại cơm nào?", "What kind of rice does the dish use?"], [["Cơm nguội, hạt rời", "Cold rice with loose grains"], ["Cơm nếp nóng", "Hot sticky rice"], ["Cơm cháy chiên giòn", "Crisp fried rice crust"], ["Cơm nấu nước dừa", "Rice cooked in coconut water"]], 2],
       [["Vì sao phải đãi hến thật kỹ?", "Why must the clams be rinsed so well?"], [["Để bỏ hết cát và vỏ", "To remove sand and shell"], ["Để hến đổi sang màu đỏ", "To turn the clams red"], ["Để hến nở to hơn", "To make the clams bigger"], ["Để hến có vị ngọt của mía", "To give them a cane-sugar taste"]], 4],
       [["Nước luộc hến được dùng để làm gì?", "What is the clam water used for?"], [["Chan vào tô cơm", "Poured over the rice"], ["Tưới cho rau", "Watering the greens"], ["Nhào bột làm bánh", "Kneading dough"], ["Ngâm đậu phộng", "Soaking peanuts"]], 5],
