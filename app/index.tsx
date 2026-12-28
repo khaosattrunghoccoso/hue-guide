@@ -8,7 +8,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ASSISTANT_FAB_STACK, AssistantFab } from "@/components/AssistantFab";
 import { GradientHeader } from "@/components/GradientHeader";
 import { HeroImage } from "@/components/HeroImage";
-import { OfflineBadge } from "@/components/OfflineBadge";
 import { PressableScale } from "@/components/PressableScale";
 import { getRoutePhoto } from "@/constants/images";
 import { s } from "@/constants/strings";
@@ -24,10 +23,8 @@ import {
   tabBar,
 } from "@/constants/theme";
 import { cultureTopics } from "@/data/culture";
-import { routeProgress, routes, t } from "@/lib/content";
+import { routes, t } from "@/lib/content";
 import { useAppStore } from "@/store/appStore";
-import { useAssetStore } from "@/store/assetStore";
-import type { Route } from "@/types/heritage";
 
 /** How far the progress card rides up over the header's bottom edge. */
 const CARD_OVERLAP = 44;
@@ -46,26 +43,18 @@ const FAB_CLEARANCE = ASSISTANT_FAB_STACK + 24;
 /**
  * The way in.
  *
- * The app opened straight into Đại Nội while the data model already described
- * a list of destinations; this is where that list surfaces. Choosing one sets
- * it as active, and the tabs behind this screen work on whatever is chosen.
+ * The walking routes sit behind one card, beside the culture topics, so the
+ * choice of what kind of visit comes before the choice of where.
  */
-export default function DestinationsScreen() {
+export default function HomeScreen() {
   const lang = useAppStore((state) => state.lang);
   const setLang = useAppStore((state) => state.setLang);
   const stamps = useAppStore((state) => state.stamps);
-  const setActiveRoute = useAppStore((state) => state.setActiveRoute);
 
   const stampedIds = Object.keys(stamps);
   const totalStops = routes.reduce((sum, route) => sum + route.stops.length, 0);
 
-  const assetStates = useAssetStates();
   const insets = useSafeAreaInsets();
-
-  const open = (route: Route) => {
-    setActiveRoute(route.id);
-    router.push("/route");
-  };
 
   return (
     <View style={styles.screen}>
@@ -82,8 +71,8 @@ export default function DestinationsScreen() {
         <GradientHeader overlap={CARD_OVERLAP}>
           <View className="flex-row items-start justify-between gap-3">
             <View className="flex-1">
-              <Text style={styles.headerTitle}>{s("destinations", lang)}</Text>
-              <Text style={styles.headerSub}>{s("destinationsIntro", lang)}</Text>
+              <Text style={styles.headerTitle}>{s("homeTitle", lang)}</Text>
+              <Text style={styles.headerSub}>{s("homeIntro", lang)}</Text>
             </View>
 
             <PressableScale
@@ -122,6 +111,24 @@ export default function DestinationsScreen() {
             </View>
           </Animated.View>
 
+          <PressableScale
+            onPress={() => router.push("/destinations")}
+            scaleTo={0.985}
+            style={[styles.card, shadow.raised]}
+          >
+            <HeroImage source={getRoutePhoto(routes[0].id)} height={230}>
+              <Text style={styles.cardTitle}>{s("heritageTitle", lang)}</Text>
+
+              <View className="flex-row items-center gap-4 mt-1.5">
+                <Text style={styles.cardMeta}>
+                  {routes.length} {s("destinations", lang).toLowerCase()} · {totalStops}{" "}
+                  {s("stopsLabel", lang)}
+                </Text>
+                <Ionicons name="arrow-forward" size={15} color={colors.neutral.onDark} />
+              </View>
+            </HeroImage>
+          </PressableScale>
+
           <View className="gap-3">
             <Text className="h3">{s("cultureTitle", lang)}</Text>
             <View style={styles.topics}>
@@ -138,69 +145,6 @@ export default function DestinationsScreen() {
               ))}
             </View>
           </View>
-
-          <View className="gap-4">
-            {routes.map((route, index) => {
-              const { earned, total } = routeProgress(route.id, stampedIds);
-              const complete = earned === total;
-
-              return (
-                <Animated.View
-                  key={route.id}
-                  entering={FadeInDown.delay((index + 1) * motion.stagger).duration(
-                    motion.duration.base
-                  )}
-                  style={[styles.card, shadow.raised]}
-                >
-                  <PressableScale onPress={() => open(route)} scaleTo={0.985}>
-                    <HeroImage
-                      source={getRoutePhoto(route.id)}
-                      height={230}
-                      flatBottom
-                      overlay={
-                        <>
-                          <View />
-                          <View style={[styles.countChip, complete && styles.countChipDone]}>
-                            <Ionicons
-                              name="ribbon"
-                              size={12}
-                              color={complete ? colors.neutral.onDark : colors.primary.gold}
-                            />
-                            <Text style={styles.countLabel}>
-                              {earned}/{total}
-                            </Text>
-                          </View>
-                        </>
-                      }
-                    >
-                      <Text style={styles.cardTitle}>{t(route.name, lang)}</Text>
-
-                      <View className="flex-row items-center gap-4 mt-1.5">
-                        <View className="flex-row items-center gap-1.5">
-                          <Ionicons name="footsteps" size={13} color={colors.neutral.onDark} />
-                          <Text style={styles.cardMeta}>
-                            {total} {s("stopsLabel", lang)}
-                          </Text>
-                        </View>
-
-                        <View style={styles.startRow}>
-                          <Text style={styles.startLabel}>{s("routeTitle", lang)}</Text>
-                          <Ionicons name="arrow-forward" size={13} color={colors.neutral.onDark} />
-                        </View>
-                      </View>
-                    </HeroImage>
-                  </PressableScale>
-
-                  <OfflineBadge
-                    state={assetStates.byRoute[route.id] ?? { phase: "absent", progress: 0, bytes: 0 }}
-                    lang={lang}
-                    onDownload={() => assetStates.download(route.id)}
-                    onRemove={() => assetStates.remove(route.id)}
-                  />
-                </Animated.View>
-              );
-            })}
-          </View>
         </View>
       </ScrollView>
 
@@ -215,21 +159,6 @@ export default function DestinationsScreen() {
       </View>
     </View>
   );
-}
-
-/**
- * Download state for every destination.
- *
- * `revision` is read but unused: the media accessors are synchronous and
- * therefore not reactive, so subscribing to it is what re-renders these cards
- * when a download finishes.
- */
-function useAssetStates() {
-  const byRoute = useAssetStore((state) => state.byRoute);
-  const download = useAssetStore((state) => state.download);
-  const remove = useAssetStore((state) => state.remove);
-  useAssetStore((state) => state.revision);
-  return { byRoute, download, remove };
 }
 
 const styles = StyleSheet.create({
@@ -323,9 +252,6 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radius.hero,
     backgroundColor: colors.neutral.card,
-    // Keeps the photograph's corners inside the card's, so the footer joins it
-    // without a seam.
-    overflow: "hidden",
   },
   cardTitle: {
     fontFamily: fontFamily.bold,
@@ -338,33 +264,6 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.medium,
     fontSize: fontSize.caption,
     lineHeight: lineHeight.caption,
-    color: colors.neutral.onDark,
-  },
-  startRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-  },
-  startLabel: {
-    fontFamily: fontFamily.semiBold,
-    fontSize: fontSize.caption,
-    color: colors.neutral.onDark,
-  },
-  countChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    backgroundColor: "rgba(11,16,32,0.55)",
-    borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  countChipDone: {
-    backgroundColor: colors.primary.gold,
-  },
-  countLabel: {
-    fontFamily: fontFamily.bold,
-    fontSize: 12,
     color: colors.neutral.onDark,
   },
 });
