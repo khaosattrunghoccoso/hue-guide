@@ -9,3 +9,25 @@
 [dev]
   framework = "#static"
   publish = "dist"
+
+# Expo exports each dynamic route as one page. Without these, opening or
+# reloading a stop's address directly returns 404.
+[[redirects]]
+  from = "/stop/*"
+  to = "/stop/[id].html"
+  status = 200
+
+[[redirects]]
+  from = "/check/*"
+  to = "/check/[id].html"
+  status = 200
+
+[[redirects]]
+  from = "/discussion/*"
+  to = "/discussion/[id].html"
+  status = 200
+
+[[redirects]]
+  from = "/photo/*"
+  to = "/photo/[id].html"
+  status = 200
