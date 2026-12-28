@@ -28,6 +28,9 @@ interface AppState {
   activeRouteId: string | null;
   /** Stops whose narration has been played — the story check unlocks from here. */
   listenedStopIds: string[];
+  /** Culture lessons with a video started, and with the reading finished. */
+  watchedLessonIds: string[];
+  readLessonIds: string[];
   /** Earned only by passing a stop's story check. Arriving earns nothing. */
   stamps: Record<string, Stamp>;
 
@@ -35,9 +38,19 @@ interface AppState {
   setLocationMode: (mode: LocationMode) => void;
   setActiveRoute: (routeId: string) => void;
   markListened: (stopId: string) => void;
+  markWatched: (lessonId: string) => void;
+  markRead: (lessonId: string) => void;
   earnStamp: (stopId: string) => void;
   setPhoto: (stopId: string, photoFile: string) => void;
   resetProgress: () => void;
+}
+
+/** A culture lesson opens its quiz once it has been both watched and read. */
+export function canCheckLesson(
+  state: Pick<AppState, "watchedLessonIds" | "readLessonIds">,
+  lessonId: string
+): boolean {
+  return state.watchedLessonIds.includes(lessonId) && state.readLessonIds.includes(lessonId);
 }
 
 /** Both location providers unlock checks through the same listening history. */
@@ -56,6 +69,8 @@ export const useAppStore = create<AppState>()(
       locationMode: "sofa",
       activeRouteId: null,
       listenedStopIds: [],
+      watchedLessonIds: [],
+      readLessonIds: [],
       stamps: {},
 
       setLang: (lang) => set({ lang }),
@@ -69,6 +84,20 @@ export const useAppStore = create<AppState>()(
           state.listenedStopIds.includes(stopId)
             ? state
             : { listenedStopIds: [...state.listenedStopIds, stopId] }
+        ),
+
+      markWatched: (lessonId) =>
+        set((state) =>
+          state.watchedLessonIds.includes(lessonId)
+            ? state
+            : { watchedLessonIds: [...state.watchedLessonIds, lessonId] }
+        ),
+
+      markRead: (lessonId) =>
+        set((state) =>
+          state.readLessonIds.includes(lessonId)
+            ? state
+            : { readLessonIds: [...state.readLessonIds, lessonId] }
         ),
 
       earnStamp: (stopId) =>
@@ -96,7 +125,7 @@ export const useAppStore = create<AppState>()(
 
       resetProgress: () => {
         deleteAllPassportPhotos();
-        set({ listenedStopIds: [], stamps: {} });
+        set({ listenedStopIds: [], watchedLessonIds: [], readLessonIds: [], stamps: {} });
       },
     }),
     {

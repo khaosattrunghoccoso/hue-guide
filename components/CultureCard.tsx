@@ -9,16 +9,17 @@ import { PhotoFrame } from "@/components/Ornaments";
 import { canEmbedPanorama, PanoramaFrame } from "@/components/PanoramaFrame";
 import { PressableScale } from "@/components/PressableScale";
 import { s } from "@/constants/strings";
-import { colors, fontFamily, fontSize, radius, shadow } from "@/constants/theme";
 import {
-  type CultureItem,
-  type CultureVideo,
-  earthUrl,
-  mapsUrl,
-  photoPageUrl,
-  photoUrl,
-} from "@/data/culture";
-import { t } from "@/lib/content";
+  colors,
+  fontFamily,
+  fontSize,
+  letterSpacing,
+  lineHeight,
+  radius,
+  shadow,
+} from "@/constants/theme";
+import { type CultureVideo, photoUrl } from "@/data/culture";
+import { type CultureLesson, t } from "@/lib/content";
 import type { Lang } from "@/types/heritage";
 
 interface LinkPillProps {
@@ -44,14 +45,16 @@ export function LinkPill({ icon, label, url, lang }: LinkPillProps) {
 interface VideoCardProps {
   video: CultureVideo;
   lang: Lang;
+  onPlay?: () => void;
 }
 
 /** A still until tapped, so a page of videos does not load a page of players. */
-function VideoCard({ video, lang }: VideoCardProps) {
+export function VideoCard({ video, lang, onPlay }: VideoCardProps) {
   const [open, setOpen] = useState(false);
   const narration = useNarration();
 
   const play = () => {
+    onPlay?.();
     if (narration.playing && narration.activeStopId) narration.toggle(narration.activeStopId);
     if (canEmbedPanorama) setOpen(true);
     else {
@@ -97,70 +100,50 @@ function VideoCard({ video, lang }: VideoCardProps) {
 }
 
 interface CultureCardProps {
-  item: CultureItem;
+  lesson: CultureLesson;
   lang: Lang;
+  stamped: boolean;
+  onPress: () => void;
 }
 
-export function CultureCard({ item, lang }: CultureCardProps) {
-  const { photo, place, eatQuery, source } = item;
+/** The way into one lesson, laid out like a destination's card. */
+export function CultureCard({ lesson, lang, stamped, onPress }: CultureCardProps) {
+  const { photo, videos } = lesson.item;
 
   return (
-    <View style={[styles.card, shadow.raised]}>
-      {photo && (
-        <View>
-          <HeroImage source={photoUrl(photo)} height={220} flatBottom />
-          <PhotoFrame />
-        </View>
-      )}
-
-      <View style={styles.body}>
-        <View className="gap-1">
-          <Text className="h2">{t(item.name, lang)}</Text>
-          <Text className="body-md">{t(item.summary, lang)}</Text>
-        </View>
-
-        {place && (
-          <View className="gap-2">
-            <View className="flex-row items-center gap-1.5">
-              <Ionicons name="location" size={14} color={colors.neutral.textSecondary} />
-              <Text className="caption flex-1">{place.name}</Text>
+    <PressableScale onPress={onPress} scaleTo={0.985} style={[styles.card, shadow.raised]}>
+      <HeroImage
+        source={photo && photoUrl(photo)}
+        height={230}
+        overlay={
+          <>
+            <View />
+            <View style={[styles.stampChip, stamped && styles.stampChipDone]}>
+              <Ionicons
+                name="ribbon"
+                size={12}
+                color={stamped ? colors.neutral.onDark : colors.primary.gold}
+              />
+              <Text style={styles.stampLabel}>
+                {s(stamped ? "stampEarned" : "notEarnedYet", lang)}
+              </Text>
             </View>
-            <View style={styles.pills}>
-              <LinkPill icon="map-outline" label="Google Maps" url={mapsUrl(place.query)} lang={lang} />
-              <LinkPill icon="earth" label="Google Earth" url={earthUrl(place.query)} lang={lang} />
-            </View>
-          </View>
-        )}
-
-        {eatQuery && (
-          <View style={styles.pills}>
-            <LinkPill
-              icon="restaurant-outline"
-              label={s("findPlaces", lang)}
-              url={mapsUrl(eatQuery)}
-              lang={lang}
-            />
-          </View>
-        )}
-
-        {item.videos.map((video) => (
-          <VideoCard key={video.youtubeId} video={video} lang={lang} />
-        ))}
-
-        <View className="gap-1">
-          {photo && (
-            <Text className="caption" onPress={() => Linking.openURL(photoPageUrl(photo))}>
-              {s("photoCredit", lang)}: {photo.author}, {photo.license}, Wikimedia Commons
+          </>
+        }
+      >
+        <View style={styles.cardText}>
+          <Text style={styles.cardTitle}>{t(lesson.name, lang)}</Text>
+          <View className="flex-row items-center gap-1.5 mt-1.5">
+            <Ionicons name="logo-youtube" size={13} color={colors.neutral.onDark} />
+            <Text style={styles.cardMeta}>
+              {videos.length} {s("videosLabel", lang)} · {lesson.quiz.length} {s("questionsLabel", lang)}
             </Text>
-          )}
-          {source && (
-            <Text className="caption" onPress={() => Linking.openURL(source.url)}>
-              {s("sources", lang)}: {source.title}
-            </Text>
-          )}
+            <Ionicons name="arrow-forward" size={14} color={colors.neutral.onDark} />
+          </View>
         </View>
-      </View>
-    </View>
+      </HeroImage>
+      <PhotoFrame />
+    </PressableScale>
   );
 }
 
@@ -170,14 +153,42 @@ const styles = StyleSheet.create({
     backgroundColor: colors.neutral.card,
     overflow: "hidden",
   },
-  body: {
-    padding: 18,
-    gap: 18,
+  // Both clear the corners of the photo frame.
+  cardText: {
+    paddingLeft: 32,
+    paddingBottom: 6,
   },
-  pills: {
+  stampChip: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
+    alignItems: "center",
+    gap: 5,
+    marginTop: 24,
+    marginRight: 24,
+    backgroundColor: "rgba(11,16,32,0.55)",
+    borderRadius: radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  stampChipDone: {
+    backgroundColor: colors.primary.gold,
+  },
+  stampLabel: {
+    fontFamily: fontFamily.bold,
+    fontSize: fontSize.caption,
+    color: colors.neutral.onDark,
+  },
+  cardTitle: {
+    fontFamily: fontFamily.bold,
+    fontSize: fontSize.h1,
+    lineHeight: lineHeight.h1,
+    letterSpacing: letterSpacing.h1,
+    color: colors.neutral.onDark,
+  },
+  cardMeta: {
+    fontFamily: fontFamily.medium,
+    fontSize: fontSize.caption,
+    lineHeight: lineHeight.caption,
+    color: colors.neutral.onDark,
   },
   pill: {
     flexDirection: "row",

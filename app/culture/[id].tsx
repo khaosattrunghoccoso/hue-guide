@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { CultureCard, LinkPill } from "@/components/CultureCard";
@@ -6,12 +6,13 @@ import { NotFound } from "@/components/NotFound";
 import { LotusDivider, NameBoard, PageBackdrop, WaterFooter } from "@/components/Ornaments";
 import { s } from "@/constants/strings";
 import { getCultureTopic } from "@/data/culture";
-import { t } from "@/lib/content";
+import { getLessons, t } from "@/lib/content";
 import { useAppStore } from "@/store/appStore";
 
 export default function CultureScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const lang = useAppStore((state) => state.lang);
+  const stamps = useAppStore((state) => state.stamps);
   const topic = getCultureTopic(id);
 
   if (!topic) return <NotFound what="topic" id={id} />;
@@ -33,6 +34,16 @@ export default function CultureScreen() {
 
           <LotusDivider />
 
+          {getLessons(topic.id).map((lesson) => (
+            <CultureCard
+              key={lesson.id}
+              lesson={lesson}
+              lang={lang}
+              stamped={Boolean(stamps[lesson.id])}
+              onPress={() => router.push(`/lesson/${lesson.id}`)}
+            />
+          ))}
+
           {topic.channels.length > 0 && (
             <View className="gap-2">
               <Text className="h3">{s("youtubeChannels", lang)}</Text>
@@ -50,9 +61,6 @@ export default function CultureScreen() {
             </View>
           )}
 
-          {topic.items.map((item) => (
-            <CultureCard key={item.id} item={item} lang={lang} />
-          ))}
         </View>
 
         <WaterFooter />

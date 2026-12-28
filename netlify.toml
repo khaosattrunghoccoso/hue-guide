@@ -36,3 +36,8 @@
   from = "/culture/*"
   to = "/culture/[id].html"
   status = 200
+
+[[redirects]]
+  from = "/lesson/*"
+  to = "/lesson/[id].html"
+  status = 200

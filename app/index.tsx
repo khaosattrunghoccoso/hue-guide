@@ -24,7 +24,7 @@ import {
   tabBar,
 } from "@/constants/theme";
 import { cultureTopics, photoUrl } from "@/data/culture";
-import { routes, t } from "@/lib/content";
+import { routes, t, totalStamps, totalStops } from "@/lib/content";
 import { useAppStore } from "@/store/appStore";
 
 /** How far the progress card rides up over the header's bottom edge. */
@@ -71,7 +71,6 @@ export default function HomeScreen() {
   const stamps = useAppStore((state) => state.stamps);
 
   const stampedIds = Object.keys(stamps);
-  const totalStops = routes.reduce((sum, route) => sum + route.stops.length, 0);
 
   const insets = useSafeAreaInsets();
 
@@ -115,13 +114,13 @@ export default function HomeScreen() {
             </View>
             <View className="flex-1">
               <Text className="h4">
-                {stampedIds.length}/{totalStops} {s("stamps", lang).toLowerCase()}
+                {stampedIds.length}/{totalStamps} {s("stamps", lang).toLowerCase()}
               </Text>
               <View style={styles.summaryTrack}>
                 <View
                   style={[
                     styles.summaryFill,
-                    { width: `${totalStops ? (stampedIds.length / totalStops) * 100 : 0}%` },
+                    { width: `${(stampedIds.length / totalStamps) * 100}%` },
                   ]}
                 />
               </View>
