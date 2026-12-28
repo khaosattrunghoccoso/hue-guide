@@ -9,7 +9,7 @@ export function PanoramaFrame({ url, title, height }: PanoramaFrameProps) {
       src={url}
       title={title}
       allowFullScreen
-      allow="fullscreen; accelerometer; gyroscope"
+      allow="autoplay; fullscreen; accelerometer; gyroscope"
       referrerPolicy="strict-origin-when-cross-origin"
       style={{ display: "block", width: "100%", height, border: 0 }}
     />
