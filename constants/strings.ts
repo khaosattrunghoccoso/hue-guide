@@ -188,6 +188,13 @@ const strings = {
   },
   cancel: { vi: "Huỷ", en: "Cancel" },
 
+  panoramaOpen: { vi: "Xem 360°", en: "View in 360°" },
+  panoramaClose: { vi: "Về ảnh thường", en: "Back to photo" },
+  panoramaHint: {
+    vi: "Kéo để nhìn xung quanh. Ảnh từ Google Maps, cần có mạng.",
+    en: "Drag to look around. Photo from Google Maps, needs a connection.",
+  },
+
   lookAround: { vi: "Nhìn quanh bạn", en: "Look around you" },
   whyLabel: { vi: "Vì sao", en: "Why" },
 } as const;

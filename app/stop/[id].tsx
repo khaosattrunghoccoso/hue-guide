@@ -1,11 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { Fragment, useRef } from "react";
+import { Fragment, useRef, useState } from "react";
 import { Alert, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 import { HeroImage } from "@/components/HeroImage";
 import { useNarration } from "@/components/NarrationProvider";
 import { NotFound } from "@/components/NotFound";
+import { canEmbedPanorama, PanoramaFrame } from "@/components/PanoramaFrame";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { SpeakerAvatar } from "@/components/SpeakerAvatar";
 import { StoryText } from "@/components/StoryText";
@@ -55,6 +56,8 @@ export default function StopScreen() {
   const storyTop = useRef(0);
   const locationMode = useAppStore((state) => state.locationMode);
   const narration = useNarration();
+  // Holds the stop id, not a flag, so moving to another stop starts on its photo.
+  const [panoramaStopId, setPanoramaStopId] = useState<string | null>(null);
 
   const canCheck = canEarnStamp(listenedStopIds, locationMode, id);
 
@@ -67,6 +70,15 @@ export default function StopScreen() {
   const isStamped = Boolean(stamps[stop.id]);
   const percent = isActive ? Math.round(narration.progress * 100) : 0;
 
+  const { panorama } = stop;
+  const showPanorama = canEmbedPanorama && panorama !== undefined && panoramaStopId === stop.id;
+
+  const onPanoramaPress = () => {
+    if (!panorama) return;
+    if (canEmbedPanorama) setPanoramaStopId(showPanorama ? null : stop.id);
+    else Linking.openURL(panorama.mapsUrl).catch(() => Alert.alert(s("linkError", lang)));
+  };
+
   const onPlayPress = () => narration.toggle(stop.id);
 
   return (
@@ -76,28 +88,53 @@ export default function StopScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <HeroImage
-        source={photo}
-        height={300}
-        square
-        style={styles.hero}
-        overlay={
-          isStamped ? (
-            <>
-              <View />
-              <View style={styles.stampChip}>
-                <Ionicons name="ribbon" size={13} color={colors.neutral.onDark} />
-                <Text style={styles.stampChipLabel}>{s("stampEarned", lang)}</Text>
-              </View>
-            </>
-          ) : undefined
-        }
-      >
-        <Text style={styles.heroOrder}>
-          {String(stop.order).padStart(2, "0")}
-        </Text>
-        <Text style={styles.heroTitle}>{t(stop.name, lang)}</Text>
-      </HeroImage>
+      {showPanorama ? (
+        <>
+          <View style={styles.hero}>
+            <PanoramaFrame
+              url={panorama.embedUrl}
+              title={`${t(stop.name, lang)} 360°`}
+              height={420}
+            />
+          </View>
+          <View className="gap-1">
+            <Text className="h1">{t(stop.name, lang)}</Text>
+            <Text className="caption">{s("panoramaHint", lang)}</Text>
+          </View>
+        </>
+      ) : (
+        <HeroImage
+          source={photo}
+          height={300}
+          square
+          style={styles.hero}
+          overlay={
+            isStamped ? (
+              <>
+                <View />
+                <View style={styles.stampChip}>
+                  <Ionicons name="ribbon" size={13} color={colors.neutral.onDark} />
+                  <Text style={styles.stampChipLabel}>{s("stampEarned", lang)}</Text>
+                </View>
+              </>
+            ) : undefined
+          }
+        >
+          <Text style={styles.heroOrder}>
+            {String(stop.order).padStart(2, "0")}
+          </Text>
+          <Text style={styles.heroTitle}>{t(stop.name, lang)}</Text>
+        </HeroImage>
+      )}
+
+      {panorama && (
+        <PrimaryButton
+          label={s(showPanorama ? "panoramaClose" : "panoramaOpen", lang)}
+          icon={showPanorama ? "image-outline" : "sync"}
+          variant="outline"
+          onPress={onPanoramaPress}
+        />
+      )}
 
       <Text className="body-md text-text-secondary text-justify">{t(stop.summary, lang)}</Text>
 
