@@ -1,7 +1,7 @@
 export interface PanoramaFrameProps {
   url: string;
   title: string;
-  height: number;
+  height: number | "100%";
 }
 
 /** Native builds have no iframe. The stop screen opens Google Maps instead. */
