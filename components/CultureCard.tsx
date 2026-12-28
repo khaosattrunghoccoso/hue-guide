@@ -5,6 +5,7 @@ import { Alert, Linking, StyleSheet, Text, View } from "react-native";
 
 import { HeroImage } from "@/components/HeroImage";
 import { useNarration } from "@/components/NarrationProvider";
+import { PhotoFrame } from "@/components/Ornaments";
 import { canEmbedPanorama, PanoramaFrame } from "@/components/PanoramaFrame";
 import { PressableScale } from "@/components/PressableScale";
 import { s } from "@/constants/strings";
@@ -105,7 +106,12 @@ export function CultureCard({ item, lang }: CultureCardProps) {
 
   return (
     <View style={[styles.card, shadow.raised]}>
-      {photo && <HeroImage source={photoUrl(photo)} height={220} flatBottom />}
+      {photo && (
+        <View>
+          <HeroImage source={photoUrl(photo)} height={220} flatBottom />
+          <PhotoFrame />
+        </View>
+      )}
 
       <View style={styles.body}>
         <View className="gap-1">
