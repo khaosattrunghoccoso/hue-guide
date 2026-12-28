@@ -44,7 +44,7 @@ function HomeCard({ title, meta, photo, onPress }: HomeCardProps) {
   return (
     <View style={styles.slot}>
       <PressableScale onPress={onPress} scaleTo={0.985} style={[styles.card, shadow.raised]}>
-        <HeroImage source={photo} height={220}>
+        <HeroImage source={photo} height={204}>
           <View style={styles.cardText}>
             <Text style={styles.cardTitle}>{title}</Text>
             <View className="flex-row items-center gap-3 mt-1.5">
