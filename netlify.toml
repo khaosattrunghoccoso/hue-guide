@@ -31,3 +31,8 @@
   from = "/photo/*"
   to = "/photo/[id].html"
   status = 200
+
+[[redirects]]
+  from = "/culture/*"
+  to = "/culture/[id].html"
+  status = 200
