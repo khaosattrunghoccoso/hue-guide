@@ -11,24 +11,30 @@ import { PrimaryButton } from "@/components/PrimaryButton";
 import { QuizOption, type OptionState } from "@/components/QuizOption";
 import { s } from "@/constants/strings";
 import { colors, fontFamily, gradients, motion, radius, shadow } from "@/constants/theme";
-import { getStop, t } from "@/lib/content";
+import { getLesson, getStampSubject, type StampSubject, t } from "@/lib/content";
 import { drawAttempt } from "@/lib/storyCheck";
-import { canEarnStamp, useAppStore } from "@/store/appStore";
-import type { Stop } from "@/types/heritage";
+import { canCheckLesson, canEarnStamp, useAppStore } from "@/store/appStore";
+
+/** Every question of a lesson is asked; a stop draws three from its bank. */
+const LESSON_QUESTIONS = 5;
 
 export default function StoryCheckScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const stop = getStop(id);
+  const stop = getStampSubject(id);
+  const isLesson = getLesson(id) !== undefined;
   const unlocked = useAppStore((state) =>
-    Boolean(state.stamps[id]) || canEarnStamp(state.listenedStopIds, state.locationMode, id)
+    Boolean(state.stamps[id]) ||
+    (isLesson
+      ? canCheckLesson(state, id)
+      : canEarnStamp(state.listenedStopIds, state.locationMode, id))
   );
   if (!stop) return <NotFound what="stop" id={id} />;
-  if (!unlocked) return <Redirect href={`/stop/${stop.id}`} />;
+  if (!unlocked) return <Redirect href={isLesson ? `/lesson/${stop.id}` : `/stop/${stop.id}`} />;
   return <StoryCheck key={stop.id} stop={stop} />;
 }
 
 interface StoryCheckProps {
-  stop: Stop;
+  stop: StampSubject;
 }
 
 function StoryCheck({ stop }: StoryCheckProps) {
@@ -36,7 +42,9 @@ function StoryCheck({ stop }: StoryCheckProps) {
   const earnStamp = useAppStore((state) => state.earnStamp);
   const stamped = useAppStore((state) => Boolean(state.stamps[stop.id]));
   const narration = useNarration();
-  const [attempt, setAttempt] = useState(() => drawAttempt(stop.quiz));
+  const lesson = getLesson(stop.id);
+  const size = lesson ? LESSON_QUESTIONS : undefined;
+  const [attempt, setAttempt] = useState(() => drawAttempt(stop.quiz, [], size));
   const { questions } = attempt;
 
   const [index, setIndex] = useState(0);
@@ -52,7 +60,7 @@ function StoryCheck({ stop }: StoryCheckProps) {
   const correctCount = answers.filter((a, i) => a === questions[i].correctIndex).length;
 
   const retry = () => {
-    setAttempt(drawAttempt(stop.quiz, attempt.history));
+    setAttempt(drawAttempt(stop.quiz, attempt.history, size));
     setAnswers([]);
     setPicked(null);
     setIndex(0);
@@ -135,7 +143,7 @@ function StoryCheck({ stop }: StoryCheckProps) {
 
             {q.evidence ? (
               <View style={styles.hintBlock}>
-                <Text style={styles.hintLabel}>{s("excerpt", lang)}</Text>
+                <Text style={styles.hintLabel}>{s(lesson ? "lessonExcerpt" : "excerpt", lang)}</Text>
                 <Text className="body-sm mt-1">“{t(q.evidence, lang)}”</Text>
               </View>
             ) : !right && (
@@ -218,10 +226,14 @@ function StoryCheck({ stop }: StoryCheckProps) {
             <>
               <PrimaryButton label={s("retry", lang)} icon="refresh" onPress={retry} />
               <PrimaryButton
-                label={s("listenAgain", lang)}
-                icon="headset-outline"
+                label={s(lesson ? "lessonReview" : "listenAgain", lang)}
+                icon={lesson ? "book-outline" : "headset-outline"}
                 variant="outline"
                 onPress={() => {
+                  if (lesson) {
+                    router.dismissTo(`/lesson/${lesson.id}`);
+                    return;
+                  }
                   narration.playStop(stop.id, true);
                   router.dismissTo(`/stop/${stop.id}`);
                 }}
@@ -235,13 +247,21 @@ function StoryCheck({ stop }: StoryCheckProps) {
               onPress={() => router.push(`/photo/${stop.id}`)}
             />
           )}
+          {passed && lesson && (
+            <PrimaryButton
+              label={s("openPassport", lang)}
+              icon="ribbon"
+              variant="outline"
+              onPress={() => router.push("/passport")}
+            />
+          )}
           <PrimaryButton
-            label={s("backToRoute", lang)}
+            label={s(lesson ? "backToTopic" : "backToRoute", lang)}
             variant="ghost"
             // Not dismissAll: the first screen in the stack is Destinations, so
             // that would send someone who just earned a stamp back to the home
             // list rather than to the route they are walking.
-            onPress={() => router.dismissTo("/route")}
+            onPress={() => router.dismissTo(lesson ? `/culture/${lesson.topic.id}` : "/route")}
           />
         </View>
       </ScrollView>
@@ -323,6 +343,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.neutral.background,
   },
   outcome: {
+    width: "100%",
+    maxWidth: 720,
+    alignSelf: "center",
     alignItems: "center",
     padding: 24,
     paddingTop: 56,
@@ -401,6 +424,9 @@ const styles = StyleSheet.create({
     color: colors.neutral.textPrimary,
   },
   content: {
+    width: "100%",
+    maxWidth: 720,
+    alignSelf: "center",
     padding: 16,
     gap: 24,
     paddingBottom: 56,
