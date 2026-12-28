@@ -21,13 +21,20 @@ const hidden = {
   "aria-hidden": true,
 } as const;
 
-/** Clouds behind a flat header. The left one only fits on a wide screen. */
+/** Clouds behind a flat header: a mirrored pair on a wide screen, one on a phone. */
 export function HeaderClouds() {
   return (
     <View {...hidden} style={StyleSheet.absoluteFill}>
       <Image source={headerPattern} style={[StyleSheet.absoluteFill, styles.headerPattern]} contentFit="cover" />
-      <Image source={headerCloud} style={[styles.cloud, styles.cloudLeft]} contentFit="contain" />
-      <Image source={headerCloud} style={[styles.cloud, styles.cloudRight]} contentFit="contain" />
+      <View className="hidden min-[1100px]:flex" style={[styles.cloud, styles.cloudLeft]}>
+        <Image source={headerCloud} style={styles.cloudImage} contentFit="contain" />
+      </View>
+      <View className="hidden min-[1100px]:flex" style={[styles.cloud, styles.cloudRight]}>
+        <Image source={headerCloud} style={styles.cloudImage} contentFit="contain" />
+      </View>
+      <View className="min-[1100px]:hidden" style={[styles.cloud, styles.cloudPhone]}>
+        <Image source={headerCloud} style={styles.cloudImage} contentFit="contain" />
+      </View>
     </View>
   );
 }
@@ -38,8 +45,8 @@ export function PageBackdrop() {
     <View {...hidden} style={[StyleSheet.absoluteFill, styles.backdrop]}>
       <Image source={pagePattern} style={[StyleSheet.absoluteFill, styles.pagePattern]} contentFit="cover" />
       {[styles.panelLeft, styles.panelRight].map((side, index) => (
-        <View key={index} className="hidden xl:flex" style={[styles.panel, side]}>
-          {[0, 1, 2, 3].map((part) => (
+        <View key={index} className="hidden min-[1100px]:flex" style={[styles.panel, side]}>
+          {[0, 1, 2, 3, 4].map((part) => (
             <Image key={part} source={seasonPanel} style={styles.panelPart} contentFit="fill" />
           ))}
         </View>
@@ -118,10 +125,19 @@ const styles = StyleSheet.create({
   },
   cloudLeft: {
     left: "50%",
-    marginLeft: -730,
+    marginLeft: -708,
   },
   cloudRight: {
+    right: "50%",
+    marginRight: -708,
+    transform: [{ scaleX: -1 }],
+  },
+  cloudPhone: {
     right: -46,
+  },
+  cloudImage: {
+    width: "100%",
+    height: "100%",
   },
   backdrop: {
     overflow: "hidden",
@@ -133,7 +149,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 0,
     bottom: 0,
-    width: 150,
+    width: 120,
     overflow: "hidden",
   },
   panelLeft: {
@@ -144,8 +160,8 @@ const styles = StyleSheet.create({
     transform: [{ scaleX: -1 }],
   },
   panelPart: {
-    width: 150,
-    height: 535,
+    width: 120,
+    height: 428,
     marginTop: -1,
     flexShrink: 0,
   },
@@ -158,7 +174,7 @@ const styles = StyleSheet.create({
   },
   dragons: {
     width: "100%",
-    maxWidth: 620,
+    maxWidth: 460,
     aspectRatio: 760 / 170,
   },
   board: {
