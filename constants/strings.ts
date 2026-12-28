@@ -195,6 +195,13 @@ const strings = {
     en: "Drag to look around. Photo from Google Maps, needs a connection.",
   },
 
+  homeTitle: { vi: "Khám phá Huế", en: "Explore Huế" },
+  homeIntro: {
+    vi: "Di tích, âm nhạc, làng nghề và món ăn.",
+    en: "Heritage sites, music, craft villages and food.",
+  },
+  heritageTitle: { vi: "Di tích Huế", en: "Heritage sites" },
+
   cultureTitle: { vi: "Văn hóa Huế", en: "Huế culture" },
   youtubeChannels: { vi: "Kênh YouTube", en: "YouTube channels" },
   playVideo: { vi: "Phát video", en: "Play video" },
