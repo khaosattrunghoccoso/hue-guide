@@ -222,7 +222,7 @@ export default function RouteScreen() {
   // A deep link straight to /route has no history to pop, which would leave the
   // visitor with a back button that does nothing.
   const backToDestinations = () =>
-    router.canGoBack() ? router.back() : router.replace("/");
+    router.canGoBack() ? router.back() : router.replace("/destinations");
 
   const openStop = (stop: Stop) => router.push(`/stop/${stop.id}`);
 

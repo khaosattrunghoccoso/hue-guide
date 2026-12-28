@@ -95,7 +95,7 @@ export default function PassportScreen() {
           {/* Both tabs sit behind a chosen destination, so both need the way
               back out to the list — even though the passport itself spans them. */}
           <PressableScale
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/destinations"))}
             scaleTo={0.94}
             hitSlop={8}
             style={styles.backPill}
