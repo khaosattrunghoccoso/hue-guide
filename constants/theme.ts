@@ -19,6 +19,14 @@ export const colors = {
     goldWash: "#F8F1DE",
   },
 
+  /** Pháp lam: the painted enamel on Huế's palace roofs and gates. Ornament only. */
+  enamel: {
+    jade: "#2F8F83",
+    navy: "#17406B",
+    lotusPink: "#E79A9A",
+    saffron: "#E8B04A",
+  },
+
   map: {
     land: "#F3EDDE",
     garden: "#D7E3C7",

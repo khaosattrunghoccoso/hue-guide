@@ -6,6 +6,7 @@ import { Alert, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } 
 import { HeroImage } from "@/components/HeroImage";
 import { useNarration } from "@/components/NarrationProvider";
 import { NotFound } from "@/components/NotFound";
+import { LotusDivider, WaterFooter } from "@/components/Ornaments";
 import { canEmbedPanorama, PanoramaFrame } from "@/components/PanoramaFrame";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { SpeakerAvatar } from "@/components/SpeakerAvatar";
@@ -208,6 +209,8 @@ export default function StopScreen() {
         <Ionicons name="chevron-forward" size={16} color={colors.neutral.textSecondary} />
       </TouchableOpacity>
 
+      <LotusDivider />
+
       <View className="gap-2">
         <Text className="h3">{s("facts", lang)}</Text>
         <View style={styles.factBox}>
@@ -265,6 +268,10 @@ export default function StopScreen() {
           ))
         )}
       </View>
+
+      <View style={styles.water}>
+        <WaterFooter />
+      </View>
     </ScrollView>
   );
 }
@@ -277,7 +284,11 @@ const styles = StyleSheet.create({
   content: {
     padding: 16,
     gap: 20,
-    paddingBottom: 56,
+    paddingBottom: 0,
+  },
+  // Cancels the page padding, like the hero.
+  water: {
+    marginHorizontal: -16,
   },
   hero: {
     // Full-bleed: the scroll view pads its content, so the hero cancels that

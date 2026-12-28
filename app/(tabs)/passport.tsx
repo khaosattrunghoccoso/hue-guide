@@ -8,6 +8,7 @@ import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { GradientHeader } from "@/components/GradientHeader";
+import { PageBackdrop } from "@/components/Ornaments";
 import { PressableScale } from "@/components/PressableScale";
 
 import { getStopPhoto } from "@/constants/images";
@@ -83,6 +84,7 @@ export default function PassportScreen() {
   return (
     <View style={styles.safe}>
       <StatusBar style="light" />
+      <PageBackdrop />
 
       <ScrollView
         contentContainerStyle={[

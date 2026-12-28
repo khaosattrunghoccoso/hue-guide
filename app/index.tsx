@@ -5,11 +5,12 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ASSISTANT_FAB_STACK, AssistantFab } from "@/components/AssistantFab";
+import { AssistantFab } from "@/components/AssistantFab";
 import { GradientHeader } from "@/components/GradientHeader";
 import { HeroImage } from "@/components/HeroImage";
+import { PageBackdrop, PhotoFrame, TwinDragons, WaterFooter } from "@/components/Ornaments";
 import { PressableScale } from "@/components/PressableScale";
-import { getRoutePhoto } from "@/constants/images";
+import { type AssetSource, getRoutePhoto } from "@/constants/images";
 import { s } from "@/constants/strings";
 import {
   colors,
@@ -22,23 +23,41 @@ import {
   shadow,
   tabBar,
 } from "@/constants/theme";
-import { cultureTopics } from "@/data/culture";
+import { cultureTopics, photoUrl } from "@/data/culture";
 import { routes, t } from "@/lib/content";
 import { useAppStore } from "@/store/appStore";
 
 /** How far the progress card rides up over the header's bottom edge. */
 const CARD_OVERLAP = 44;
 
-/**
- * Room under the last destination card for the floating assistant.
- *
- * Measures the button *and* its bubble, which is permanent — derived from the
- * component rather than guessed, so resizing either cannot leave the last
- * card's download row stranded underneath. The safe-area inset is added on top
- * at the call site: this screen is outside the tabs, so nothing else is already
- * clearing the bottom edge for it.
- */
-const FAB_CLEARANCE = ASSISTANT_FAB_STACK + 24;
+/** The centred column on a wide screen. */
+const COLUMN = 960;
+
+interface HomeCardProps {
+  title: string;
+  meta: string;
+  photo?: AssetSource;
+  onPress: () => void;
+}
+
+function HomeCard({ title, meta, photo, onPress }: HomeCardProps) {
+  return (
+    <View style={styles.slot}>
+      <PressableScale onPress={onPress} scaleTo={0.985} style={[styles.card, shadow.raised]}>
+        <HeroImage source={photo} height={220}>
+          <View style={styles.cardText}>
+            <Text style={styles.cardTitle}>{title}</Text>
+            <View className="flex-row items-center gap-3 mt-1.5">
+              <Text style={styles.cardMeta}>{meta}</Text>
+              <Ionicons name="arrow-forward" size={15} color={colors.neutral.onDark} />
+            </View>
+          </View>
+        </HeroImage>
+        <PhotoFrame />
+      </PressableScale>
+    </View>
+  );
+}
 
 /**
  * The way in.
@@ -60,15 +79,13 @@ export default function HomeScreen() {
     <View style={styles.screen}>
       {/* The header paints behind the status bar, so its glyphs have to invert. */}
       <StatusBar style="light" />
+      <PageBackdrop />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.scroll,
-          { paddingBottom: insets.bottom + FAB_CLEARANCE },
-        ]}
+        contentContainerStyle={styles.scroll}
         showsVerticalScrollIndicator={false}
       >
-        <GradientHeader overlap={CARD_OVERLAP}>
+        <GradientHeader overlap={CARD_OVERLAP} maxWidth={COLUMN}>
           <View className="flex-row items-start justify-between gap-3">
             <View className="flex-1">
               <Text style={styles.headerTitle}>{s("homeTitle", lang)}</Text>
@@ -111,41 +128,32 @@ export default function HomeScreen() {
             </View>
           </Animated.View>
 
-          <PressableScale
-            onPress={() => router.push("/destinations")}
-            scaleTo={0.985}
-            style={[styles.card, shadow.raised]}
-          >
-            <HeroImage source={getRoutePhoto(routes[0].id)} height={230}>
-              <Text style={styles.cardTitle}>{s("heritageTitle", lang)}</Text>
+          <TwinDragons />
 
-              <View className="flex-row items-center gap-4 mt-1.5">
-                <Text style={styles.cardMeta}>
-                  {routes.length} {s("destinations", lang).toLowerCase()} · {totalStops}{" "}
-                  {s("stopsLabel", lang)}
-                </Text>
-                <Ionicons name="arrow-forward" size={15} color={colors.neutral.onDark} />
-              </View>
-            </HeroImage>
-          </PressableScale>
-
-          <View className="gap-3">
-            <Text className="h3">{s("cultureTitle", lang)}</Text>
-            <View style={styles.topics}>
-              {cultureTopics.map((topic) => (
-                <View key={topic.id} style={styles.topicSlot}>
-                  <PressableScale
-                    onPress={() => router.push(`/culture/${topic.id}`)}
-                    style={[styles.topic, shadow.card]}
-                  >
-                    <Ionicons name={topic.icon} size={24} color={colors.primary.indigo} />
-                    <Text className="h4 text-center">{t(topic.name, lang)}</Text>
-                  </PressableScale>
-                </View>
-              ))}
-            </View>
+          <View style={styles.grid}>
+            <HomeCard
+              title={s("heritageTitle", lang)}
+              meta={`${routes.length} ${s("destinations", lang).toLowerCase()} · ${totalStops} ${s("stopsLabel", lang)}`}
+              photo={getRoutePhoto(routes[0].id)}
+              onPress={() => router.push("/destinations")}
+            />
+            {cultureTopics.map((topic) => {
+              const cover = topic.items.find((item) => item.photo)?.photo;
+              const videos = topic.items.reduce((sum, item) => sum + item.videos.length, 0);
+              return (
+                <HomeCard
+                  key={topic.id}
+                  title={t(topic.name, lang)}
+                  meta={`${topic.items.length} ${s("itemsLabel", lang)} · ${videos} ${s("videosLabel", lang)}`}
+                  photo={cover && photoUrl(cover)}
+                  onPress={() => router.push(`/culture/${topic.id}`)}
+                />
+              );
+            })}
           </View>
         </View>
+
+        <WaterFooter />
       </ScrollView>
 
       {/* This screen sits outside the tabs, so it has no floating furniture to
@@ -166,11 +174,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.neutral.background,
   },
+  // Lets the water settle at the foot of a tall screen.
   scroll: {
-    // paddingBottom is applied at the call site: it has to include the
-    // safe-area inset to clear the floating assistant button.
+    flexGrow: 1,
   },
   body: {
+    width: "100%",
+    maxWidth: COLUMN + 32,
+    alignSelf: "center",
     paddingHorizontal: 16,
     gap: 20,
   },
@@ -232,26 +243,24 @@ const styles = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: colors.primary.gold,
   },
-  topics: {
+  // Two across where there is room, one on a phone, without measuring the screen.
+  grid: {
     flexDirection: "row",
-    gap: 10,
+    flexWrap: "wrap",
+    gap: 16,
   },
-  topicSlot: {
-    flex: 1,
-  },
-  topic: {
-    minHeight: 96,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 14,
-    paddingHorizontal: 6,
-    borderRadius: radius.card,
-    backgroundColor: colors.neutral.card,
+  slot: {
+    flexGrow: 1,
+    flexBasis: 320,
   },
   card: {
     borderRadius: radius.hero,
     backgroundColor: colors.neutral.card,
+  },
+  // Clears the corner of the photo frame.
+  cardText: {
+    paddingLeft: 32,
+    paddingBottom: 6,
   },
   cardTitle: {
     fontFamily: fontFamily.bold,

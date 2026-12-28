@@ -2,10 +2,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { HeroImage } from "@/components/HeroImage";
 import { OfflineBadge } from "@/components/OfflineBadge";
+import { LotusDivider, NameBoard, PageBackdrop, WaterFooter } from "@/components/Ornaments";
 import { PressableScale } from "@/components/PressableScale";
 import { getRoutePhoto } from "@/constants/images";
 import { s } from "@/constants/strings";
@@ -37,7 +37,6 @@ export default function DestinationsScreen() {
 
   const stampedIds = Object.keys(stamps);
   const assetStates = useAssetStates();
-  const insets = useSafeAreaInsets();
 
   const open = (route: Route) => {
     setActiveRoute(route.id);
@@ -45,73 +44,82 @@ export default function DestinationsScreen() {
   };
 
   return (
-    <ScrollView
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
-      showsVerticalScrollIndicator={false}
-    >
-      <Text className="body-md">{s("destinationsIntro", lang)}</Text>
+    <View style={styles.screen}>
+      <PageBackdrop />
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.content}>
+          <NameBoard title={s("heritageTitle", lang)} />
+          <Text className="body-md text-center">{s("destinationsIntro", lang)}</Text>
+          <LotusDivider />
 
-      {routes.map((route, index) => {
-        const { earned, total } = routeProgress(route.id, stampedIds);
-        const complete = earned === total;
+          {routes.map((route, index) => {
+            const { earned, total } = routeProgress(route.id, stampedIds);
+            const complete = earned === total;
 
-        return (
-          <Animated.View
-            key={route.id}
-            entering={FadeInDown.delay((index + 1) * motion.stagger).duration(
-              motion.duration.base
-            )}
-            style={[styles.card, shadow.raised]}
-          >
-            <PressableScale onPress={() => open(route)} scaleTo={0.985}>
-              <HeroImage
-                source={getRoutePhoto(route.id)}
-                height={230}
-                flatBottom
-                overlay={
-                  <>
-                    <View />
-                    <View style={[styles.countChip, complete && styles.countChipDone]}>
-                      <Ionicons
-                        name="ribbon"
-                        size={12}
-                        color={complete ? colors.neutral.onDark : colors.primary.gold}
-                      />
-                      <Text style={styles.countLabel}>
-                        {earned}/{total}
-                      </Text>
-                    </View>
-                  </>
-                }
+            return (
+              <Animated.View
+                key={route.id}
+                entering={FadeInDown.delay((index + 1) * motion.stagger).duration(
+                  motion.duration.base
+                )}
+                style={[styles.card, shadow.raised]}
               >
-                <Text style={styles.cardTitle}>{t(route.name, lang)}</Text>
+                <PressableScale onPress={() => open(route)} scaleTo={0.985}>
+                  <HeroImage
+                    source={getRoutePhoto(route.id)}
+                    height={230}
+                    flatBottom
+                    overlay={
+                      <>
+                        <View />
+                        <View style={[styles.countChip, complete && styles.countChipDone]}>
+                          <Ionicons
+                            name="ribbon"
+                            size={12}
+                            color={complete ? colors.neutral.onDark : colors.primary.gold}
+                          />
+                          <Text style={styles.countLabel}>
+                            {earned}/{total}
+                          </Text>
+                        </View>
+                      </>
+                    }
+                  >
+                    <Text style={styles.cardTitle}>{t(route.name, lang)}</Text>
 
-                <View className="flex-row items-center gap-4 mt-1.5">
-                  <View className="flex-row items-center gap-1.5">
-                    <Ionicons name="footsteps" size={13} color={colors.neutral.onDark} />
-                    <Text style={styles.cardMeta}>
-                      {total} {s("stopsLabel", lang)}
-                    </Text>
-                  </View>
+                    <View className="flex-row items-center gap-4 mt-1.5">
+                      <View className="flex-row items-center gap-1.5">
+                        <Ionicons name="footsteps" size={13} color={colors.neutral.onDark} />
+                        <Text style={styles.cardMeta}>
+                          {total} {s("stopsLabel", lang)}
+                        </Text>
+                      </View>
 
-                  <View style={styles.startRow}>
-                    <Text style={styles.startLabel}>{s("routeTitle", lang)}</Text>
-                    <Ionicons name="arrow-forward" size={13} color={colors.neutral.onDark} />
-                  </View>
-                </View>
-              </HeroImage>
-            </PressableScale>
+                      <View style={styles.startRow}>
+                        <Text style={styles.startLabel}>{s("routeTitle", lang)}</Text>
+                        <Ionicons name="arrow-forward" size={13} color={colors.neutral.onDark} />
+                      </View>
+                    </View>
+                  </HeroImage>
+                </PressableScale>
 
-            <OfflineBadge
-              state={assetStates.byRoute[route.id] ?? { phase: "absent", progress: 0, bytes: 0 }}
-              lang={lang}
-              onDownload={() => assetStates.download(route.id)}
-              onRemove={() => assetStates.remove(route.id)}
-            />
-          </Animated.View>
-        );
-      })}
-    </ScrollView>
+                <OfflineBadge
+                  state={assetStates.byRoute[route.id] ?? { phase: "absent", progress: 0, bytes: 0 }}
+                  lang={lang}
+                  onDownload={() => assetStates.download(route.id)}
+                  onRemove={() => assetStates.remove(route.id)}
+                />
+              </Animated.View>
+            );
+          })}
+        </View>
+
+        <WaterFooter />
+      </ScrollView>
+    </View>
   );
 }
 
@@ -131,6 +139,12 @@ function useAssetStates() {
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+  },
+  scroll: {
+    flexGrow: 1,
+  },
   content: {
     width: "100%",
     maxWidth: 720,
