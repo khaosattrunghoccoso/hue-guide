@@ -11,7 +11,7 @@ import { GradientHeader } from "@/components/GradientHeader";
 import { PageBackdrop } from "@/components/Ornaments";
 import { PressableScale } from "@/components/PressableScale";
 
-import { getStopPhoto } from "@/constants/images";
+import { type AssetSource, getStopPhoto } from "@/constants/images";
 import { s } from "@/constants/strings";
 import {
   colors,
@@ -24,10 +24,11 @@ import {
   shadow,
   tabScreenPadding,
 } from "@/constants/theme";
-import { getStops, routeProgress, routes, t } from "@/lib/content";
+import { cultureTopics, photoUrl } from "@/data/culture";
+import { getLessons, getStops, routes, t, totalStamps } from "@/lib/content";
 import { passportPhotoUri } from "@/lib/photos";
 import { useAppStore } from "@/store/appStore";
-import type { Lang } from "@/types/heritage";
+import type { Lang, Localized } from "@/types/heritage";
 
 /** Must match `body.maxWidth`, `body.paddingHorizontal` and `grid.gap` below. */
 const COLUMN = 960;
@@ -35,6 +36,48 @@ const COLUMN = 960;
 const TILE_TARGET = 220;
 const SCREEN_PADDING = 16;
 const GRID_GAP = 12;
+
+interface Tile {
+  id: string;
+  name: Localized;
+  photo?: AssetSource;
+  href: `/stop/${string}` | `/lesson/${string}`;
+}
+
+interface Section {
+  id: string;
+  name: Localized;
+  completeLabel: "routeComplete" | "topicComplete";
+  tiles: Tile[];
+}
+
+/** One section per walk, then one per culture topic. Photos resolve on render. */
+function passportSections(): Section[] {
+  return [
+    ...routes.map((route): Section => ({
+      id: route.id,
+      name: route.name,
+      completeLabel: "routeComplete",
+      tiles: getStops(route.id).map(({ id, name }) => ({
+        id,
+        name,
+        photo: getStopPhoto(id),
+        href: `/stop/${id}`,
+      })),
+    })),
+    ...cultureTopics.map((topic): Section => ({
+      id: topic.id,
+      name: topic.name,
+      completeLabel: "topicComplete",
+      tiles: getLessons(topic.id).map(({ id, name, item }) => ({
+        id,
+        name,
+        photo: item.photo && photoUrl(item.photo),
+        href: `/lesson/${id}`,
+      })),
+    })),
+  ];
+}
 
 function earnedDate(isoDate: string, lang: Lang): string {
   return new Date(isoDate).toLocaleDateString(lang === "vi" ? "vi-VN" : "en-GB", {
@@ -84,9 +127,7 @@ export default function PassportScreen() {
   const columns = Math.max(2, Math.floor((gridWidth + GRID_GAP) / (TILE_TARGET + GRID_GAP)));
   const tile = Math.floor((gridWidth - GRID_GAP * (columns - 1)) / columns);
 
-  const stampedIds = Object.keys(stamps);
-  const earned = stampedIds.length;
-  const total = routes.reduce((sum, route) => sum + route.stops.length, 0);
+  const earned = Object.keys(stamps).length;
 
   return (
     <View style={styles.safe}>
@@ -119,11 +160,11 @@ export default function PassportScreen() {
             <View className="flex-row items-center gap-3 mt-3">
               <View style={styles.track}>
                 <View
-                  style={[styles.fill, { width: `${total ? (earned / total) * 100 : 0}%` }]}
+                  style={[styles.fill, { width: `${(earned / totalStamps) * 100}%` }]}
                 />
               </View>
               <Text style={styles.trackLabel}>
-                {earned}/{total}
+                {earned}/{totalStamps}
               </Text>
             </View>
           </View>
@@ -144,17 +185,17 @@ export default function PassportScreen() {
           </View>
         )}
 
-        {routes.map((route) => {
-          const progress = routeProgress(route.id, stampedIds);
-          const complete = progress.earned === progress.total;
+        {passportSections().map((section) => {
+          const count = section.tiles.filter((tile) => stamps[tile.id]).length;
+          const complete = count === section.tiles.length;
 
           return (
-            <View key={route.id} className="gap-3">
+            <View key={section.id} className="gap-3">
               <View className="flex-row items-center gap-2">
-                <Text className="h3 flex-1">{t(route.name, lang)}</Text>
+                <Text className="h3 flex-1">{t(section.name, lang)}</Text>
                 <View style={[styles.countChip, complete && styles.countChipDone]}>
                   <Text style={[styles.countLabel, complete && styles.countLabelDone]}>
-                    {progress.earned}/{progress.total}
+                    {count}/{section.tiles.length}
                   </Text>
                 </View>
               </View>
@@ -162,24 +203,23 @@ export default function PassportScreen() {
               {complete && (
                 <View style={styles.complete}>
                   <Ionicons name="trophy" size={20} color={colors.primary.gold} />
-                  <Text className="body-sm flex-1">{s("routeComplete", lang)}</Text>
+                  <Text className="body-sm flex-1">{s(section.completeLabel, lang)}</Text>
                 </View>
               )}
 
               <View style={styles.grid}>
-                {getStops(route.id).map((stop) => {
-                  const stamp = stamps[stop.id];
-                  const place = getStopPhoto(stop.id);
+                {section.tiles.map(({ id, name, photo: place, href }, index) => {
+                  const stamp = stamps[id];
 
                   return (
                     <Animated.View
-                      key={stop.id}
-                      entering={FadeInDown.delay(stop.order * motion.stagger).duration(
+                      key={id}
+                      entering={FadeInDown.delay((index + 1) * motion.stagger).duration(
                         motion.duration.base
                       )}
                     >
                     <PressableScale
-                      onPress={() => router.push(stamp ? `/photo/${stop.id}` : `/stop/${stop.id}`)}
+                      onPress={() => router.push(stamp ? `/photo/${id}` : href)}
                       scaleTo={0.96}
                       style={[
                         styles.slot,
@@ -223,7 +263,7 @@ export default function PassportScreen() {
                           style={[styles.captionName, stamp && styles.captionOnDark]}
                           numberOfLines={2}
                         >
-                          {t(stop.name, lang)}
+                          {t(name, lang)}
                         </Text>
                         <Text
                           style={[styles.captionMeta, stamp && styles.captionMetaOnDark]}
